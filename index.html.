@@ -1,0 +1,262 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>موسوعة التحدي</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;color:#fff;
+ font-family:Arial,sans-serif;
+ background:radial-gradient(ellipse at top,#20234c,#090b18 65%);
+ padding:20px;
+}
+.app{max-width:520px;margin:auto}
+header{text-align:center;padding:22px 0}
+.logo{font-size:38px}
+h1{
+ margin:8px 0;font-size:30px;
+ background:linear-gradient(90deg,#fff,#a9a4ff,#e9c879);
+ -webkit-background-clip:text;color:transparent
+}
+.sub{color:#9298b8;font-size:13px}
+.panel{
+ background:linear-gradient(145deg,#191d38,#111426);
+ border:1px solid #34365d;border-radius:22px;
+ padding:20px;margin:14px 0;
+ box-shadow:0 10px 35px #0005
+}
+.stats{display:flex;justify-content:space-between;gap:8px}
+.stat{
+ background:#252947;padding:12px 8px;
+ border-radius:13px;text-align:center;flex:1
+}
+.stat small{display:block;color:#9298b8;margin-bottom:7px}
+.stat strong{font-size:19px}
+.hearts{color:#ff557b;letter-spacing:2px}
+.progress{
+ height:7px;background:#30334e;
+ border-radius:20px;overflow:hidden;margin-top:16px
+}
+.bar{
+ height:100%;width:0%;
+ background:linear-gradient(90deg,#7771ff,#d6ad61);
+ transition:.3s
+}
+.category{
+ display:inline-block;padding:7px 13px;
+ border-radius:20px;background:#34315f;
+ color:#c5bfff;font-size:12px;margin-bottom:15px
+}
+.question{font-size:21px;line-height:1.7;margin:8px 0 22px}
+.options{display:grid;gap:11px}
+.option{
+ background:#242944;border:1px solid #3a4064;
+ color:#fff;border-radius:13px;padding:15px;
+ text-align:right;font-size:15px;cursor:pointer;
+ transition:.2s
+}
+.option:active{transform:scale(.98)}
+.option.correct{background:#174a3a;border-color:#42d49a}
+.option.wrong{background:#592638;border-color:#ff557b}
+.option:disabled{cursor:default}
+button{
+ border:0;border-radius:13px;padding:15px;
+ font-size:16px;font-weight:bold;cursor:pointer
+}
+.mainbtn{
+ width:100%;color:white;
+ background:linear-gradient(100deg,#6561ed,#9a63da);
+ box-shadow:0 5px 20px #6255dd55
+}
+.gold{color:#e9c879}
+.feedback{margin-top:15px;text-align:center;min-height:24px;color:#e9c879}
+.hidden{display:none!important}
+.center{text-align:center}
+.big{font-size:48px}
+.footer{color:#717794;text-align:center;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+ <div class="logo">🏆</div>
+ <h1>موسوعة التحدي</h1>
+ <div class="sub">اختبر معلوماتك.. واثبت أنك من النخبة</div>
+</header>
+
+<div class="panel">
+ <div class="stats">
+  <div class="stat"><small>النقاط</small><strong id="score">0</strong></div>
+  <div class="stat"><small>القلوب</small><strong class="hearts" id="hearts">❤️❤️❤️❤️❤️</strong></div>
+  <div class="stat"><small>السؤال</small><strong id="number">0</strong></div>
+ </div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+</div>
+
+<div class="panel" id="start">
+ <div class="center">
+  <div class="big">🌍</div>
+  <h2>هل أنت مستعد للتحدي؟</h2>
+  <p class="sub">أسئلة متنوعة تختبر ثقافتك وذكاءك وسرعة بديهتك.</p>
+  <p class="gold">5 قلوب فقط.. لا مجال للأخطاء!</p>
+ </div>
+ <button class="mainbtn" onclick="startGame()">ابدأ التحدي 🚀</button>
+</div>
+
+<div class="panel hidden" id="game">
+ <span class="category" id="category">الجغرافيا</span>
+ <div class="question" id="question"></div>
+ <div class="options" id="options"></div>
+ <div class="feedback" id="feedback"></div>
+ <button class="mainbtn hidden" id="next" onclick="nextQuestion()">السؤال التالي ←</button>
+</div>
+
+<div class="panel hidden center" id="end">
+ <div class="big" id="endIcon">🏆</div>
+ <h2 id="endTitle">انتهى التحدي!</h2>
+ <p id="endText"></p>
+ <button class="mainbtn" onclick="startGame()">العب من جديد 🔄</button>
+</div>
+
+<div class="footer">CHALLENGE ENCYCLOPEDIA • موسوعة التحدي</div>
+</div>
+
+<script>
+const questions = [
+["الجغرافيا","ما عاصمة أستراليا؟",["سيدني","كانبيرا","ملبورن","بيرث"],1],
+["التاريخ","في أي عام انتهت الحرب العالمية الثانية؟",["1943","1944","1945","1948"],2],
+["الرياضة","كم عدد لاعبي فريق كرة القدم داخل الملعب؟",["9","10","11","12"],2],
+["السيارات","ما الدولة التي تنتج سيارات تويوتا؟",["ألمانيا","اليابان","كوريا","إيطاليا"],1],
+["الاقتصاد","ما العملة الرسمية لليابان؟",["الوون","اليوان","الين","الدولار"],2],
+["الجغرافيا","ما أكبر قارة في العالم؟",["أفريقيا","آسيا","أوروبا","أمريكا الجنوبية"],1],
+["التاريخ","من بنى الأهرامات في مصر القديمة؟",["الرومان","الفراعنة","الإغريق","الفرس"],1],
+["الرياضة","كم عدد بطولات كأس العالم التي فازت بها البرازيل؟",["3","4","5","6"],2],
+["السيارات","ما الشركة التي تصنع سيارة موستانج؟",["شيفروليه","فورد","دودج","تويوتا"],1],
+["الجغرافيا","ما أطول نهر في أفريقيا؟",["الكونغو","النيل","النيجر","الزمبيزي"],1],
+["الشركات","ما الشركة التي تمتلك نظام أندرويد؟",["آبل","مايكروسوفت","غوغل","أمازون"],2],
+["التاريخ","أين نشأت الألعاب الأولمبية القديمة؟",["روما","اليونان","مصر","تركيا"],1],
+["الرياضة","ما النادي الذي يلعب في ملعب سانتياغو برنابيو؟",["برشلونة","ريال مدريد","أتلتيكو مدريد","إشبيلية"],1],
+["الجغرافيا","ما أصغر دولة في العالم من حيث المساحة؟",["موناكو","الفاتيكان","مالطا","البحرين"],1],
+["السيارات","ما بلد منشأ شركة فيراري؟",["فرنسا","إيطاليا","ألمانيا","بريطانيا"],1],
+["الاقتصاد","ما المقصود بالناتج المحلي الإجمالي؟",["عدد السكان","قيمة السلع والخدمات المنتجة","قيمة الصادرات فقط","الدخل الفردي"],1],
+["التاريخ","من أول الخلفاء الراشدين؟",["عمر بن الخطاب","عثمان بن عفان","أبو بكر الصديق","علي بن أبي طالب"],2],
+["الرياضة","كم عدد أشواط مباراة كرة السلة في نظام NBA؟",["2","3","4","5"],2],
+["الجغرافيا","ما عاصمة كندا؟",["تورونتو","أوتاوا","فانكوفر","مونتريال"],1],
+["الشركات","ما الشركة التي تنتج الآيفون؟",["سامسونج","آبل","هواوي","شاومي"],1],
+["السيارات","ما الشركة صاحبة شعار النجمة الثلاثية؟",["BMW","مرسيدس بنز","أودي","لكزس"],1],
+["التاريخ","في أي قارة قامت حضارة المايا؟",["أفريقيا","آسيا","أمريكا","أوروبا"],2],
+["الرياضة","ما المنتخب الفائز بكأس العالم 2022؟",["فرنسا","البرازيل","الأرجنتين","ألمانيا"],2],
+["الجغرافيا","ما البحر الذي يفصل السعودية عن أفريقيا؟",["بحر العرب","البحر الأحمر","الخليج العربي","البحر المتوسط"],1],
+["الاقتصاد","ما العملة الرسمية للمملكة المتحدة؟",["اليورو","الجنيه الإسترليني","الفرنك","الدولار"],1],
+["السيارات","ما بلد منشأ شركة فولكس فاغن؟",["ألمانيا","السويد","فرنسا","اليابان"],0],
+["الجغرافيا","ما عاصمة البرازيل؟",["ريو دي جانيرو","ساو باولو","برازيليا","سالvادور"],2],
+["الرياضة","في أي رياضة يُستخدم مصطلح ضربة إرسال؟",["الملاكمة","التنس","السباحة","كرة القدم"],1],
+["الشركات","ما الشركة المعروفة بمنصة التجارة الإلكترونية؟",["أمازون","نايكي","إنتل","تسلا"],0],
+["التاريخ","ما الحضارة التي اشتهرت بالكتابة المسمارية؟",["السومرية","الرومانية","الإغريقية","الفينيقية"],0],
+["الجغرافيا","ما أعلى جبل في العالم؟",["كي 2","إيفرست","كليمنجارو","مون بلان"],1],
+["السيارات","ما الشركة التي تنتج سيارة لامبورغيني؟",["إيطالية","أمريكية","يابانية","سويدية"],0],
+["الرياضة","كم عدد لاعبي فريق كرة السلة داخل الملعب؟",["4","5","6","7"],1],
+["الجغرافيا","ما عاصمة تركيا؟",["إسطنبول","أنقرة","إزمير","بورصة"],1],
+["التاريخ","من القائد المسلم الذي فتح الأندلس؟",["خالد بن الوليد","طارق بن زياد","صلاح الدين","عمرو بن العاص"],1],
+["الاقتصاد","ماذا يعني التضخم؟",["انخفاض الأسعار","ارتفاع المستوى العام للأسعار","زيادة الصادرات","انخفاض السكان"],1],
+["الشركات","ما الشركة التي تنتج معالجات Ryzen؟",["إنتل","AMD","NVIDIA","آبل"],1],
+["الرياضة","ما الدولة التي استضافت كأس العالم 2018؟",["قطر","روسيا","ألمانيا","جنوب أفريقيا"],1],
+["الجغرافيا","ما أكبر محيط في العالم؟",["الأطلسي","الهندي","الهادئ","المتجمد الشمالي"],2],
+["السيارات","ما بلد منشأ شركة بورشه؟",["إيطاليا","ألمانيا","بريطانيا","أمريكا"],1],
+["التاريخ","في أي عام تأسست المملكة العربية السعودية بصورتها الحالية؟",["1902","1925","1932","1945"],2],
+["الرياضة","كم عدد حلقات شعار الألعاب الأولمبية؟",["4","5","6","7"],1],
+["الجغرافيا","ما عاصمة الأرجنتين؟",["ليما","بوينس آيرس","سانتياغو","مونتيفيديو"],1],
+["الشركات","ما الشركة صاحبة شعار علامة الصح الشهيرة؟",["أديداس","نايكي","بوما","ريبوك"],1],
+["الاقتصاد","ما معنى كلمة استيراد؟",["بيع للخارج","شراء من الخارج","تصنيع محلي","تخزين البضائع"],1],
+["التاريخ","أين تقع مدينة البتراء الأثرية؟",["مصر","الأردن","العراق","سوريا"],1],
+["السيارات","ما بلد منشأ شركة فولفو؟",["السويد","ألمانيا","فرنسا","اليابان"],0],
+["الرياضة","ما الرياضة التي يشتهر بها رافاييل نادال؟",["الغولف","التنس","كرة السلة","الملاكمة"],1],
+["الجغرافيا","ما عاصمة سويسرا؟",["زيورخ","جنيف","برن","لوزان"],2]
+];
+
+let pool=[],current=0,score=0,lives=5,answered=false;
+
+function startGame(){
+ pool=[...questions].sort(()=>Math.random()-.5);
+ current=0;score=0;lives=5;
+ document.getElementById("start").classList.add("hidden");
+ document.getElementById("end").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+ updateStats();showQuestion();
+}
+
+function updateStats(){
+ document.getElementById("score").textContent=score;
+ document.getElementById("hearts").textContent="❤️".repeat(lives)+"🖤".repeat(5-lives);
+ document.getElementById("number").textContent=current+1;
+ document.getElementById("bar").style.width=(current/questions.length*100)+"%";
+}
+
+function showQuestion(){
+ answered=false;
+ const q=pool[current];
+ document.getElementById("category").textContent=q[0];
+ document.getElementById("question").textContent=q[1];
+ document.getElementById("feedback").textContent="";
+ document.getElementById("next").classList.add("hidden");
+ const box=document.getElementById("options");
+ box.innerHTML="";
+ q[2].forEach((answer,i)=>{
+  const b=document.createElement("button");
+  b.className="option";b.textContent=answer;
+  b.onclick=()=>choose(i,b);
+  box.appendChild(b);
+ });
+ updateStats();
+}
+
+function choose(index,button){
+ if(answered)return;
+ answered=true;
+ const q=pool[current];
+ const buttons=document.querySelectorAll(".option");
+ buttons.forEach((b,i)=>{
+  b.disabled=true;
+  if(i===q[3])b.classList.add("correct");
+ });
+ if(index===q[3]){
+  score+=10;
+  document.getElementById("feedback").textContent="إجابة صحيحة! +10 نقاط ⭐";
+ }else{
+  lives--;
+  button.classList.add("wrong");
+  document.getElementById("feedback").textContent="إجابة خاطئة! الإجابة: "+q[2][q[3]];
+ }
+ updateStats();
+ if(lives===0){
+  setTimeout(()=>finish(false),1100);
+ }else{
+  document.getElementById("next").classList.remove("hidden");
+  document.getElementById("next").textContent=
+   current===pool.length-1?"إنهاء الجولة 🏆":"السؤال التالي ←";
+ }
+}
+
+function nextQuestion(){
+ current++;
+ if(current>=pool.length){finish(true);return;}
+ showQuestion();
+}
+
+function finish(won){
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("end").classList.remove("hidden");
+ document.getElementById("endIcon").textContent=won?"🏆":"💔";
+ document.getElementById("endTitle").textContent=won?"أسطورة الموسوعة!":"انتهت القلوب!";
+ document.getElementById("endText").textContent=
+ won?"أكملت جميع الأسئلة! مجموع نقاطك: "+score:
+ "خسرت جميع قلوبك. عاد تقدمك إلى الصفر. نقاطك: "+score;
+ document.getElementById("bar").style.width="100%";
+}
+</script>
+</body>
+</html>
